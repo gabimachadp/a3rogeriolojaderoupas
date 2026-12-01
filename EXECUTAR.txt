@@ -1,0 +1,56 @@
+MODA.STORE — PASSO A PASSO PARA EXECUTAR
+
+REQUISITOS
+- Windows 10/11, Docker Desktop instalado e aberto.
+- Aguarde o Docker Desktop indicar que o Docker Engine está em execução.
+- PowerShell ou terminal integrado do VS Code.
+- Não é necessário instalar Python, Node.js ou PostgreSQL no Windows.
+
+INICIAR
+1. Abra o PowerShell na pasta do projeto:
+   cd C:\Users\iamga\Downloads\loja-roupas-pdv
+
+2. Construa as imagens e inicie os serviços:
+   docker compose up -d --build
+
+3. Confira o estado dos containers:
+   docker compose ps
+   Aguarde o serviço postgres ficar healthy e api/web ficarem running.
+
+4. Abra no navegador:
+   Aplicação: http://localhost:5173
+   Documentação da API: http://localhost:8000/docs
+
+USO INICIAL
+- O banco novo começa sem produtos demonstrativos.
+- Abra a aba "Novo produto", preencha os dados e adicione pelo menos uma variação.
+- Informe SKU, tamanho/cor, preço e estoque inicial; estoque inicial positivo é registrado como entrada.
+- Para registrar entradas ou saídas depois, use a tela de Estoque. Saídas não podem exceder o saldo disponível.
+
+DADOS DE DEMONSTRAÇÃO — OPCIONAL
+Book.xlsx contém dados sintéticos. Só execute a importação se quiser inserir registros demonstrativos no banco:
+   docker compose exec -T api python /workspace/scripts/import_excel.py /workspace/Book.xlsx
+
+A importação altera o banco, incluindo produtos, vendas e movimentos. Não a execute se quiser manter somente os dados reais da loja.
+Para recriar a planilha sintética antes de importá-la (sobrescreve Book.xlsx):
+   docker compose exec -T api python /workspace/scripts/generate_data.py /workspace/Book.xlsx
+
+VERIFICAR E INVESTIGAR
+- Estado dos serviços: docker compose ps
+- Logs da API: docker compose logs --tail=50 api
+- Logs do frontend: docker compose logs --tail=50 web
+- Logs do banco: docker compose logs --tail=50 postgres
+- Não há suíte de testes automatizados configurada neste projeto; confirme o fluxo de cadastro pela tela.
+
+ENCERRAR E REABRIR
+- Encerrar mantendo os dados do banco:
+   docker compose down
+- Iniciar novamente:
+   docker compose up -d
+
+ATENÇÃO: não use "docker compose down -v" para um encerramento normal. A opção -v remove o volume PostgreSQL e apaga os dados armazenados.
+
+RESOLUÇÃO DE PROBLEMAS
+- Se uma porta estiver ocupada, verifique as portas 5173, 8000 e 5432.
+- Se o Docker não responder, confirme que o Docker Desktop está aberto e que o Engine está ativo.
+- Se a política de segurança bloquear o acesso do terminal ao Docker Engine, execute os comandos em um terminal autorizado ou solicite ao administrador a liberação apropriada. Não tente contornar o bloqueio.
